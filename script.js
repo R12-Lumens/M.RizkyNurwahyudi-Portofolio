@@ -9,7 +9,10 @@ burger.addEventListener('click', () => {
   burger.setAttribute('aria-expanded', open);
 });
 menu.addEventListener('click', e => {
-  if (e.target.tagName === 'A') { menu.classList.remove('open'); burger.setAttribute('aria-expanded', false); }
+  if (e.target.tagName === 'A') {
+    menu.classList.remove('open');
+    burger.setAttribute('aria-expanded', false);
+  }
 });
 
 // Menu aktif mengikuti scroll
@@ -30,7 +33,10 @@ const cards = document.querySelectorAll('.project');
 chips.forEach(chip => chip.addEventListener('click', () => {
   chips.forEach(c => c.classList.remove('on'));
   chip.classList.add('on');
-  cards.forEach(card => { card.hidden = chip.dataset.f !== 'all' && card.dataset.c !== chip.dataset.f; });
+  cards.forEach(card => {
+    card.hidden = chip.dataset.f !== 'all' && card.dataset.c !== chip.dataset.f;
+  });
+  chips.forEach(c => c.setAttribute('aria-pressed', c === chip));
 }));
 
 // Jika foto belum ada, tampilkan inisial
@@ -40,4 +46,21 @@ foto.addEventListener('error', () => {
   s.className = 'initials';
   s.textContent = 'MR';
   foto.replaceWith(s);
+});
+
+// Reveal-on-scroll untuk elemen .reveal
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      en.target.classList.add('active');
+      revealObserver.unobserve(en.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// Mark reveal targets (cards, headers, stats) so they animate in
+document.querySelectorAll('.sec-header, .project, .stat-card, .skill-card, .contact-item').forEach(el => {
+  el.classList.add('reveal');
 });
