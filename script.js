@@ -33,8 +33,24 @@ const cards = document.querySelectorAll('.project');
 chips.forEach(chip => chip.addEventListener('click', () => {
   chips.forEach(c => c.classList.remove('on'));
   chip.classList.add('on');
-  cards.forEach(card => {
-    card.hidden = chip.dataset.f !== 'all' && card.dataset.c !== chip.dataset.f;
+  const filter = chip.dataset.f;
+  cards.forEach((card, i) => {
+    const match = filter === 'all' || card.dataset.c === filter;
+    if (match) {
+      card.hidden = false;
+      // Stagger reveal on filter
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(16px)';
+      requestAnimationFrame(() => {
+        card.style.transition = 'opacity .3s ease, transform .3s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+      });
+    } else {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(-16px)';
+      setTimeout(() => { card.hidden = true; }, 300);
+    }
   });
   chips.forEach(c => c.setAttribute('aria-pressed', c === chip));
 }));
@@ -48,6 +64,11 @@ foto.addEventListener('error', () => {
   foto.replaceWith(s);
 });
 
+// Mark reveal targets (cards, headers, stats) so they animate in
+document.querySelectorAll('.sec-header, .project, .stat-card, .skill-card, .contact-item').forEach(el => {
+  el.classList.add('reveal');
+});
+
 // Reveal-on-scroll untuk elemen .reveal
 const revealObserver = new IntersectionObserver(entries => {
   entries.forEach(en => {
@@ -58,9 +79,8 @@ const revealObserver = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
 
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-// Mark reveal targets (cards, headers, stats) so they animate in
-document.querySelectorAll('.sec-header, .project, .stat-card, .skill-card, .contact-item').forEach(el => {
-  el.classList.add('reveal');
+// Add stagger delay based on index
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  el.style.transitionDelay = `${Math.min(i * 60, 300)}ms`;
+  revealObserver.observe(el);
 });
